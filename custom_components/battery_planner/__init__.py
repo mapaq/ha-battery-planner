@@ -9,6 +9,7 @@ from homeassistant.helpers.typing import ConfigType
 from .const import DOMAIN
 from .battery_planner import BatteryPlanner
 from .battery import Battery
+from .prices import to_hourly_prices
 
 
 _LOGGER = logging.getLogger(__name__)
@@ -96,8 +97,10 @@ async def async_setup(hass: HomeAssistant, hass_config: ConfigType) -> bool:
         low_price_threshold: float = service_call.data.get("low_price_threshold", 0)
         await battery_planner.reschedule(
             battery_soc,
-            import_prices_today + import_prices_tomorrow,
-            export_prices_today + export_prices_tomorrow,
+            to_hourly_prices(import_prices_today)
+            + to_hourly_prices(import_prices_tomorrow),
+            to_hourly_prices(export_prices_today)
+            + to_hourly_prices(export_prices_tomorrow),
             battery_cycle_cost,
             price_margin,
             low_price_threshold,
