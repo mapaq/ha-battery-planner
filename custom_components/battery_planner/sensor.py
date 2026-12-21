@@ -5,7 +5,8 @@ from datetime import datetime
 
 import voluptuous as vol
 import homeassistant.helpers.config_validation as cv
-from homeassistant.core import HomeAssistant, Config
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.typing import ConfigType
 from homeassistant.components.sensor import PLATFORM_SCHEMA
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.components.sensor import (
@@ -13,7 +14,7 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorStateClass,
 )
-from homeassistant.const import POWER_WATT
+from homeassistant.const import UnitOfPower
 
 from .battery_planner import BatteryPlanner
 from .charge_plan import ChargePlan
@@ -30,14 +31,14 @@ PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
 )
 
 
-def _dry_setup(hass: HomeAssistant, config: Config, add_devices_callback):
+def _dry_setup(hass: HomeAssistant, config: ConfigType, add_devices_callback):
     """Setup the platform using yaml"""
     _LOGGER.debug("Setting up Battery Schedule Sensor with config %r", config)
     sensor = BatteryScheduleSensor(
         unique_id=config.get("unique_id"),  # type: ignore
         friendly_name=config.get("friendly_name"),  # type: ignore
         currency=config.get("currency"),  # type: ignore
-        power_unit=POWER_WATT,
+        power_unit=UnitOfPower.WATT,
         battery_planner=hass.data[DOMAIN],
         hass=hass,
     )
@@ -45,7 +46,7 @@ def _dry_setup(hass: HomeAssistant, config: Config, add_devices_callback):
 
 
 async def async_setup_platform(
-    hass: HomeAssistant, config: Config, add_devices_callback, discovery_info=None
+    hass: HomeAssistant, config: ConfigType, add_devices_callback, discovery_info=None
 ) -> bool:
     """Setup the sensor from yaml settings"""
     _dry_setup(hass, config, add_devices_callback)
