@@ -113,25 +113,33 @@ def create_auth_header(
     nonce_count = "00000001"
     cnonce = "NaN"
 
-    if algorithm == "MD5":
-        ha1 = hashlib.md5(f"{username}:{realm}:{password}".encode()).hexdigest()
-        ha2 = hashlib.md5(f"{method}:{digest_uri}".encode()).hexdigest()
-        response = hashlib.md5(
-            f"{ha1}:{nonce}:{nonce_count}:{cnonce}:{qop}:{ha2}".encode()
-        ).hexdigest()
-        auth_header = (
-            f"Digest "
-            f"username={username}, "
-            f"realm={realm}, "
-            f"nonce={nonce}, "
-            f"uri={digest_uri}, "
-            f"response={response}, "
-            f"qop={qop}, "
-            f"nc={nonce_count}, "
-            f"cnonce={cnonce}"
-        )
+    algorithm_normalized = algorithm.upper().replace("-", "")
+    if algorithm_normalized == "MD5":
+        hash_function = hashlib.md5
+    elif algorithm_normalized == "SHA256":
+        hash_function = hashlib.sha256
     else:
         raise ValueError(f'Algorithm "{algorithm}" not supported')
+
+    # Fronius always hashes the first part (username:realm:password) with MD5,
+    # also when the inverter asks for SHA256 (GEN24 firmware 1.38.6 and later)
+    ha1 = hashlib.md5(f"{username}:{realm}:{password}".encode()).hexdigest()
+    ha2 = hash_function(f"{method}:{digest_uri}".encode()).hexdigest()
+    response = hash_function(
+        f"{ha1}:{nonce}:{nonce_count}:{cnonce}:{qop}:{ha2}".encode()
+    ).hexdigest()
+    auth_header = (
+        f"Digest "
+        f'username="{username}", '
+        f'realm="{realm}", '
+        f'nonce="{nonce}", '
+        f'uri="{digest_uri}", '
+        f'response="{response}", '
+        f"algorithm={algorithm}, "
+        f"qop={qop}, "
+        f"nc={nonce_count}, "
+        f'cnonce="{cnonce}"'
+    )
     return auth_header
 
 

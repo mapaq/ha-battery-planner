@@ -1,6 +1,9 @@
 """Fronius Solarnet API"""
 
 from datetime import datetime, timedelta
+import logging
+
+from requests.exceptions import HTTPError
 
 from homeassistant.core import HomeAssistant
 
@@ -10,16 +13,22 @@ from ...battery_api_interface import BatteryApiInterface
 from ...charge_plan import ChargePlan
 from ...charge_hour import ChargeHour
 
+_LOGGER = logging.getLogger(__name__)
+
 
 class FroniusSolarnetApi(BatteryApiInterface):
     """Class to get and push schedules to the battery via Fronius SolarNet API"""
 
+    # Newer GEN24 firmware serves the web API under /api, older firmware at the root
+    _API_PREFIX = "/api"
+    _LEGACY_API_PREFIX = ""
     _LOGIN_URI = "/commands/Login"
     _TIMEOFUSE_URI = "/config/timeofuse"
     _TIMEOFUSE_JSON_OBJECT = "timeofuse"
 
     _solarnet: DigestAuthRequest
     _username: str
+    _api_prefix: str
 
     def __init__(self, secrets_json: dict[str, str], hass: HomeAssistant):
         super().__init__(secrets_json, hass)
@@ -28,10 +37,32 @@ class FroniusSolarnetApi(BatteryApiInterface):
         password = str(secrets_json.get("password"))
         self._solarnet = DigestAuthRequest(host, username, password, hass)
         self._username = username
+        self._api_prefix = self._API_PREFIX
+
+    def _uri(self, path: str) -> str:
+        return f"{self._api_prefix}{path}"
 
     async def _login(self) -> bool:
         """Login the user to be able to read and write schedules"""
-        digest_uri = f"{self._LOGIN_URI}?user={self._username}"
+        try:
+            return await self._login_with_prefix()
+        except HTTPError as error:
+            if error.response is None or error.response.status_code != 404:
+                raise
+            if self._api_prefix == self._API_PREFIX:
+                fallback = self._LEGACY_API_PREFIX
+            else:
+                fallback = self._API_PREFIX
+            _LOGGER.debug(
+                "Login at prefix '%s' returned 404, trying '%s'",
+                self._api_prefix,
+                fallback,
+            )
+            self._api_prefix = fallback
+            return await self._login_with_prefix()
+
+    async def _login_with_prefix(self) -> bool:
+        digest_uri = f"{self._uri(self._LOGIN_URI)}?user={self._username}"
         response = await self._solarnet.get(digest_uri)
         return response.status_code == 200
 
@@ -65,7 +96,7 @@ class FroniusSolarnetApi(BatteryApiInterface):
 
         json_data = {self._TIMEOFUSE_JSON_OBJECT: solarnet_schedules_json}
         response = await self._solarnet.post_json(
-            self._TIMEOFUSE_URI, payload=json_data
+            self._uri(self._TIMEOFUSE_URI), payload=json_data
         )
 
         return response.status_code == 200
@@ -124,7 +155,7 @@ class FroniusSolarnetApi(BatteryApiInterface):
 
     async def _get_solarnet_schedules(self) -> list[SolarnetChargeSchedule]:
         solarnet_schedules = []
-        response = await self._solarnet.get(self._TIMEOFUSE_URI)
+        response = await self._solarnet.get(self._uri(self._TIMEOFUSE_URI))
         schedules_data = response.json().get(self._TIMEOFUSE_JSON_OBJECT)
         for schedule_data in schedules_data:
             solarnet_schedules.append(
