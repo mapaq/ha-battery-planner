@@ -19,3 +19,6 @@ class TestToHourlyPrices:
     def test_dst_day_with_quarter_hour_prices(self):
         assert len(to_hourly_prices([1.0] * 92)) == 23
         assert len(to_hourly_prices([1.0] * 100)) == 25
+
+    def test_strings_are_converted_to_floats(self):
+        assert to_hourly_prices(["1", "2", "3", "4"]) == [1.0, 2.0, 3.0, 4.0]

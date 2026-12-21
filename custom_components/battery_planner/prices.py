@@ -14,7 +14,9 @@ def to_hourly_prices(prices: list[float] | None) -> list[float]:
     if not prices:
         return []
     prices = [float(price) for price in prices]
-    if len(prices) <= 25 or len(prices) % QUARTERS_PER_HOUR != 0:
+    if len(prices) <= 25:
+        return prices
+    if len(prices) not in (92, 96, 100):
         return prices
     return [
         sum(prices[i : i + QUARTERS_PER_HOUR]) / QUARTERS_PER_HOUR

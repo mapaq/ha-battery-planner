@@ -11,28 +11,28 @@ reschedule:
       default: 10.0
     import_prices_today:
       name: Electricity import prices today
-      description: Electricity import prices of today as a list with 24 items, one price per hour
+      description: Electricity import prices of today as a list with hourly or 15-minute prices
       required: true
       advanced: false
       example: "{{ state_attr('sensor.nordpool', 'today') }}"
       default: "{{ state_attr('sensor.nordpool', 'today') }}"
     import_prices_tomorrow:
       name: Electricity import prices tomorrow
-      description: Electricity import prices of tomorrow as a list with 24 items, one price per hour
+      description: Electricity import prices of tomorrow as a list with hourly or 15-minute prices
       required: true
       advanced: false
       example: "{{ state_attr('sensor.nordpool', 'tomorrow') }}"
       default: "{{ state_attr('sensor.nordpool', 'tomorrow') }}"
     export_prices_today:
       name: Electricity export prices today
-      description: Electricity export prices of today as a list with 24 items, one price per hour
+      description: Electricity export prices of today as a list with hourly or 15-minute prices
       required: true
       advanced: false
       example: "{{ state_attr('sensor.nordpool', 'today') }}"
       default: "{{ state_attr('sensor.nordpool', 'today') }}"
     export_prices_tomorrow:
       name: Electricity export prices tomorrow
-      description: Electricity export prices of tomorrow as a list with 24 items, one price per hour
+      description: Electricity export prices of tomorrow as a list with hourly or 15-minute prices
       required: true
       advanced: false
       example: "{{ state_attr('sensor.nordpool', 'tomorrow') }}"

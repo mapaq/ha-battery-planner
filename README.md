@@ -45,7 +45,8 @@ reschedule_battery:
       data:
         # Battery SoC in %
         battery_soc: "{{ (states('sensor.battery_state_of_charge')|float) | round(1) }}"
-        # Price series for import and export prices, split into today and tomorrow since this is how the nordpool integtaion provides the data
+        # Price series for import and export prices, split into today and tomorrow since this is how the nordpool integration provides the data
+        # Both hourly prices and 15-minute Nord Pool prices are supported
         import_prices_today: "{{ state_attr('sensor.electricity_price_import', 'today') }}"
         import_prices_tomorrow: "{{ state_attr('sensor.electricity_price_import', 'tomorrow') }}"
         export_prices_today: "{{ state_attr('sensor.electricity_price_export', 'today') }}"

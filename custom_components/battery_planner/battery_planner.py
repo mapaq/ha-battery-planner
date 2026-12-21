@@ -14,6 +14,7 @@ from .charge_hour import ChargeHour
 from .planner import Planner, create_empty_plan
 from .battery import Battery
 from .battery_api_interface import BatteryApiInterface
+from .prices import to_hourly_prices
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -199,7 +200,7 @@ def map_prices_to_hour(
     now = datetime.now()
     today_midnight = datetime.combine(now.date(), time(0))
     hour = today_midnight
-    for price in prices_today + prices_tomorrow:
+    for price in to_hourly_prices(prices_today) + to_hourly_prices(prices_tomorrow):
         hourly_prices[hour] = price
         hour += timedelta(hours=1)
     return hourly_prices
