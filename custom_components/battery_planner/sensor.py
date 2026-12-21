@@ -123,8 +123,8 @@ class BatteryScheduleSensor(SensorEntity):
     def extra_state_attributes(self) -> dict[str, object]:
         return {
             "currency": self._currency,
-            "import_prices": [],
-            "export_prices": [],
+            "import_prices": self._battery_planner.get_latest_prices("import"),
+            "export_prices": self._battery_planner.get_latest_prices("export"),
             "schedule": self._charge_plan.get_hours_serializeable(),
             "expected_yield": self._expected_yield,
         }

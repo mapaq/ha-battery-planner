@@ -166,6 +166,10 @@ class BatteryPlanner:
             _LOGGER.error("Failed to schedule battery with new charge plan")
         await self.get_active_charge_plan(refresh=True)
 
+    def get_latest_prices(self, price_type: str) -> list[float]:
+        """Hourly prices from the latest reschedule, price_type is import or export"""
+        return self._latest_prices.get(price_type, [])
+
     async def get_active_charge_plan(self, refresh: bool = False) -> ChargePlan:
         """Get the currently active schedule from API"""
         if self._active_charge_plan is None or refresh is True:
