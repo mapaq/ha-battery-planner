@@ -3,7 +3,8 @@
 import logging
 import json
 
-from homeassistant.core import HomeAssistant, Config
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN
 from .battery_planner import BatteryPlanner
@@ -36,7 +37,7 @@ If you have any issues with this you need to open an issue here:
 
 
 async def _create_battery_planner_and_add_to_hass(
-    hass: HomeAssistant, hass_config: Config
+    hass: HomeAssistant, hass_config: ConfigType
 ) -> bool:
     """Set up using yaml config file."""
     if DOMAIN not in hass.data:
@@ -58,7 +59,7 @@ async def _create_battery_planner_and_add_to_hass(
     return True
 
 
-async def async_setup(hass: HomeAssistant, hass_config: Config) -> bool:
+async def async_setup(hass: HomeAssistant, hass_config: ConfigType) -> bool:
     """Set up using yaml config file."""
 
     instance_created = await _create_battery_planner_and_add_to_hass(hass, hass_config)
